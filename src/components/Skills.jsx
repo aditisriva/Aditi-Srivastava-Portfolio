@@ -37,17 +37,18 @@ const SkillBar = ({ name, level, color, delay }) => (
 
 const SkillCard = ({ skill, isActive, onClick, index }) => {
   const Icon = iconMap[skill.icon] || FaReact;
+  const [showAll, setShowAll] = useState(false);
 
   return (
     <AnimatedSection delay={index * 0.08}>
-      <motion.button
-        onClick={onClick}
+      <motion.div
         whileHover={{ y: -4 }}
-        className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${
+        className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 cursor-pointer ${
           isActive
             ? 'bg-white/10 border-blue-500/50 shadow-lg shadow-blue-500/10'
             : 'glass border-white/10 hover:border-white/20 hover:bg-white/[0.07]'
         }`}
+        onClick={onClick}
       >
         <div className="flex items-center gap-3 mb-3">
           <div
@@ -62,7 +63,7 @@ const SkillCard = ({ skill, isActive, onClick, index }) => {
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {skill.items.slice(0, 3).map((item) => (
+          {(showAll ? skill.items : skill.items.slice(0, 3)).map((item) => (
             <span
               key={item.name}
               className="text-xs px-2 py-0.5 rounded-md bg-white/5 text-gray-400 border border-white/10"
@@ -70,13 +71,33 @@ const SkillCard = ({ skill, isActive, onClick, index }) => {
               {item.name}
             </span>
           ))}
-          {skill.items.length > 3 && (
-            <span className="text-xs px-2 py-0.5 rounded-md bg-white/5 text-gray-500">
-              +{skill.items.length - 3}
-            </span>
+          {!showAll && skill.items.length > 3 && (
+            <motion.span
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={(e) => { e.stopPropagation(); setShowAll(true); }}
+              className="text-xs px-2 py-0.5 rounded-md border cursor-pointer font-semibold transition-all duration-200"
+              style={{
+                background: `${skill.color}15`,
+                borderColor: `${skill.color}40`,
+                color: skill.color,
+              }}
+            >
+              +{skill.items.length - 3} more
+            </motion.span>
+          )}
+          {showAll && (
+            <motion.span
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={(e) => { e.stopPropagation(); setShowAll(false); }}
+              className="text-xs px-2 py-0.5 rounded-md bg-white/5 text-gray-500 border border-white/10 cursor-pointer hover:text-gray-300 transition-colors"
+            >
+              show less
+            </motion.span>
           )}
         </div>
-      </motion.button>
+      </motion.div>
     </AnimatedSection>
   );
 };
